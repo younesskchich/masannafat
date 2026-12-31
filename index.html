@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>المصنفات</title>
+<style>
+:root{
+  --ink:#17201b; --grey:#555b57; --line:#e6e8e6;
+  --sh-a:#1b6a45; --sh-b:#eff5f2;
+  --hn-a:#a9700a; --hn-b:#f9f5ee;
+  --jm-a:#1d4e79; --jm-b:#f2f6fa;
+  --tk-a:#7a2a2a; --tk-b:#f9efef;
+  --accent:var(--sh-a); --tint:var(--sh-b);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Al Bayan","Traditional Arabic","Segoe UI",Tahoma,sans-serif;
+  color:var(--ink);background:#fbfbfa;
+  display:flex;flex-direction:column;
+  height:100dvh;height:100vh;overflow:hidden;
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+}
+/* tabs */
+#tabs{display:flex;gap:6px;padding:12px 14px 10px;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;justify-content:center}
+#tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border:1.5px solid transparent;background:transparent;
+  font-family:inherit;font-size:.95rem;line-height:1;padding:10px 13px;border-radius:999px;
+  color:#7c8480;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s;
+}
+.tab[data-m="sh"]{--tc:var(--sh-a);--tb:var(--sh-b)}
+.tab[data-m="hn"]{--tc:var(--hn-a);--tb:var(--hn-b)}
+.tab[data-m="jm"]{--tc:var(--jm-a);--tb:var(--jm-b)}
+.tab[data-m="tk"]{--tc:var(--tk-a);--tb:var(--tk-b)}
+.tab[data-m="all"]{--tc:#3c4a43;--tb:#f0f2f0}
+.tab.on{background:var(--tb);color:var(--tc);border-color:var(--tc)}
+.tab:active{transform:scale(.97)}
+/* card */
+#stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 16px 4px;perspective:1800px}
+#card{position:relative;width:100%;max-width:660px;height:100%;max-height:560px;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.2,.75,.2,1);cursor:pointer;touch-action:pan-y}
+#card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:30px 24px;border-radius:24px;background:var(--tint);border:2px solid var(--accent);
+  box-shadow:0 10px 30px -18px rgba(23,32,27,.45);overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+#fTitle{font-weight:700;line-height:1.38;color:var(--ink);overflow-wrap:break-word}
+#bAuthor{color:var(--grey);line-height:1.4;overflow-wrap:break-word}
+#bYear{color:var(--accent);font-weight:700;margin-top:14px;letter-spacing:.5px}
+/* bar */
+#bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px 18px}
+#count{color:var(--grey);font-size:1.02rem;font-variant-numeric:tabular-nums}
+#shuffle{font-family:inherit;font-size:.98rem;padding:11px 22px;border-radius:999px;cursor:pointer;
+  background:#fff;border:1.5px solid var(--accent);color:var(--accent);transition:background .18s,transform .1s}
+#shuffle:active{transform:scale(.97);background:var(--tint)}
+@media (min-width:820px){
+  .tab{font-size:1rem;padding:11px 18px}
+  #bar{padding:10px 34px 22px}
+}
+</style>
+</head>
+<body>
+<nav id="tabs" role="tablist" aria-label="الطرق">
+  <button class="tab on" data-m="all" role="tab">الكل</button>
+  <button class="tab" data-m="sh" role="tab">الشافعية</button>
+  <button class="tab" data-m="hn" role="tab">الحنفية</button>
+  <button class="tab" data-m="jm" role="tab">الجامعة</button>
+  <button class="tab" data-m="tk" role="tab">التخريج</button>
+</nav>
+<main id="stage">
+  <div id="card" aria-live="polite">
+    <div class="face front"><div id="fTitle"></div></div>
+    <div class="face back"><div id="bAuthor"></div><div id="bYear"></div></div>
+  </div>
+</main>
+<div id="bar">
+  <span id="count" dir="ltr">1 / 44</span>
+  <button id="shuffle">خلط</button>
+</div>
+<script>
+const BOOKS = [
+ {m:"sh", t:"التقريب والإرشاد", a:"للقاضي أبي بكر الباقلاني", y:"403"},
+ {m:"sh", t:"العمد", a:"للقاضي عبد الجبار المعتزلي", y:"415"},
+ {m:"sh", t:"العمدة شرح العمد", a:"لأبي الحسين البصري المعتزلي", y:"436"},
+ {m:"sh", t:"المعتمد في أصول الفقه", a:"لأبي الحسين البصري المعتزلي", y:"436"},
+ {m:"sh", t:"البرهان في أصول الفقه", a:"لإمام الحرمين أبي المعالي الجويني", y:"478"},
+ {m:"sh", t:"الورقات", a:"لإمام الحرمين الجويني", y:"478"},
+ {m:"sh", t:"التلخيص في أصول الفقه", a:"لإمام الحرمين الجويني", y:"478"},
+ {m:"sh", t:"المستصفى في علم الأصول", a:"لأبي حامد الغزالي", y:"505"},
+ {m:"sh", t:"الضروري في علم الأصول", a:"لابن رشد الحفيد", y:"595"},
+ {m:"sh", t:"المحصول في أصول الفقه", a:"للفخر الرازي", y:"606"},
+ {m:"sh", t:"روضة الناظر", a:"لابن قدامة الحنبلي", y:"620"},
+ {m:"sh", t:"الإحكام في أصول الأحكام", a:"لسيف الدين الآمدي", y:"631"},
+ {m:"sh", t:"منتهى السول والأمل في علمي الأصول والجدل", a:"لعثمان بن الحاجب المالكي", y:"646"},
+ {m:"sh", t:"مختصر المنتهى", a:"لابن الحاجب المالكي", y:"646"},
+ {m:"sh", t:"الحاصل من المحصول", a:"لتاج الدين الأرموي", y:"653"},
+ {m:"sh", t:"التحصيل من المحصول", a:"لسراج الدين الأرموي", y:"682"},
+ {m:"sh", t:"تنقيح الفصول في اختصار المحصول", a:"لشهاب الدين القرافي المالكي", y:"684"},
+ {m:"sh", t:"شرح تنقيح الفصول", a:"لشهاب الدين القرافي المالكي", y:"684"},
+ {m:"sh", t:"نفائس الأصول", a:"لشهاب الدين القرافي المالكي", y:"684"},
+ {m:"sh", t:"منهاج الوصول في علم الأصول", a:"لناصر الدين البيضاوي", y:"685"},
+ {m:"sh", t:"رفع الحاجب عن ابن الحاجب", a:"لتاج الدين السبكي", y:"771"},
+ {m:"sh", t:"الإبهاج في شرح المنهاج", a:"لتاج الدين السبكي", y:"771"},
+ {m:"sh", t:"البحر المحيط في أصول الفقه", a:"لبدر الدين الزركشي الشافعي", y:"794"},
+ {m:"hn", t:"أصول الكرخي", a:"لأبي الحسن الكرخي", y:"340"},
+ {m:"hn", t:"أصول الشاشي", a:"لأبي علي الشاش", y:"344"},
+ {m:"hn", t:"الفصول في الأصول", a:"لأبي بكر الرازي الجصاص", y:"370"},
+ {m:"hn", t:"تقويم الأدلة في الأصول", a:"لأبي زيد الدبوسي", y:"430"},
+ {m:"hn", t:"كنز الوصول إلى معرفة الأصول", a:"لفخر الإسلام البزدوي", y:"482"},
+ {m:"hn", t:"أصول السرخسي", a:"لأبي بكر السرخسي", y:"483"},
+ {m:"hn", t:"ميزان الأصول في نتائج العقول", a:"لعلاء الدين السمرقندي", y:"539"},
+ {m:"hn", t:"المنار في أصول الفقه", a:"لحافظ الدين النسفي", y:"710"},
+ {m:"hn", t:"كشف الأسرار عن أصول فخر الإسلام البزدوي", a:"لعلاء الدين البخاري الحنفي", y:"730"},
+ {m:"jm", t:"بديع النظام الجامع بين كتابي البزدوي والإحكام", a:"لمظفر الدين الساعاتي الحنفي", y:"694"},
+ {m:"jm", t:"تنقيح الأصول", a:"لعبيد الله بن مسعود", y:"747"},
+ {m:"jm", t:"جمع الجوامع", a:"لتاج الدين السبكي الشافعي", y:"771"},
+ {m:"jm", t:"التوضيح في حل غوامض التنقيح", a:"للسعد التفتازاني", y:"792"},
+ {m:"jm", t:"التلويح إلى كشف حقائق التنقيح", a:"للسعد التفتازاني", y:"792"},
+ {m:"jm", t:"التحرير", a:"لكمال الدين بن الهمام الحنفي", y:"861"},
+ {m:"jm", t:"مُسَلَّم الثبوت", a:"لمحب الله بن عبد الشكور الهندي", y:"1119"},
+ {m:"jm", t:"فواتح الرحموت بشرح مسلم الثبوت", a:"لعبد العلي الأنصاري الندوي", y:"1225"},
+ {m:"tk", t:"تخريج الفروع على الأصول", a:"لشهاب الدين الزنجاني الشافعي", y:"656"},
+ {m:"tk", t:"مفتاح الوصول إلى بناء الفروع على الأصول", a:"لأبي عبد الله محمد الشريف التلمساني", y:"771"},
+ {m:"tk", t:"التمهيد في تخريج الفروع على الأصول", a:"لجمال الدين الإسنوي الشافعي", y:"772"},
+ {m:"tk", t:"القواعد والفوائد الأصولية", a:"لأبي الحسن بن اللحام الدمشقي الحنبلي", y:"803"}
+];
+const COLORS = {
+  sh:["#1b6a45","#eff5f2"], hn:["#a9700a","#f9f5ee"],
+  jm:["#1d4e79","#f2f6fa"], tk:["#7a2a2a","#f9efef"]
+};
+const cardEl=document.getElementById("card"), fTitle=document.getElementById("fTitle"),
+      bAuthor=document.getElementById("bAuthor"), bYear=document.getElementById("bYear"),
+      countEl=document.getElementById("count"), tabs=[...document.querySelectorAll(".tab")],
+      shuffleBtn=document.getElementById("shuffle");
+let filter="all", order=[], pos=0, flipped=false;
+
+function build(){
+  order = BOOKS.map((_,i)=>i).filter(i=> filter==="all" || BOOKS[i].m===filter);
+  pos=0;
+}
+function fit(el,base,min,maxH){
+  let s=Math.round(base);
+  el.style.fontSize=s+"px";
+  let guard=0;
+  while(guard++<140 && el.getBoundingClientRect().height>maxH && s>min){
+    s-=1; el.style.fontSize=s+"px";
+  }
+}
+function render(){
+  const b=BOOKS[order[pos]];
+  const c=COLORS[b.m];
+  cardEl.style.setProperty("--accent",c[0]);
+  cardEl.style.setProperty("--tint",c[1]);
+  fTitle.textContent=b.t;
+  bAuthor.textContent=b.a;
+  bYear.textContent="("+b.y+"\u0647\u0640)";
+  countEl.textContent=(pos+1)+" / "+order.length;
+  const cw=cardEl.clientWidth||window.innerWidth-32;
+  const ch=cardEl.clientHeight||window.innerHeight*0.55;
+  const boxW=cw-56, boxH=ch-64;
+  if(boxW>40 && boxH>40){
+    const tBase=Math.min(58, Math.max(26, Math.min(boxH*0.30, boxW*0.19)));
+    fit(fTitle, tBase, 15, boxH);
+    const aBase=Math.min(40, Math.max(21, Math.min(boxH*0.13, boxW*0.105)));
+    fit(bAuthor, aBase, 14, boxH*0.58);
+    bYear.style.fontSize=Math.round(Math.min(46, Math.max(23, Math.min(boxH*0.115, boxW*0.115))))+"px";
+  }
+}
+function setFlip(v){
+  flipped=v;
+  cardEl.classList.toggle("flipped",flipped);
+  cardEl.setAttribute("aria-label", flipped? "الظهر" : "الوجه");
+}
+function go(d){
+  if(!order.length) return;
+  pos=(pos+d+order.length)%order.length;
+  setFlip(false);
+  render();
+}
+function flip(){ setFlip(!flipped); }
+function pick(m){
+  filter=m;
+  tabs.forEach(t=>t.classList.toggle("on", t.dataset.m===m));
+  build(); setFlip(false); render();
+}
+tabs.forEach(t=>t.addEventListener("click",()=>pick(t.dataset.m)));
+shuffleBtn.addEventListener("click",()=>{
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  pos=0; setFlip(false); render();
+});
+// tap / click
+let tStart=null, touchUsed=false;
+cardEl.addEventListener("touchstart",e=>{
+  const t=e.touches[0]; tStart={x:t.clientX,y:t.clientY};
+},{passive:true});
+cardEl.addEventListener("touchend",e=>{
+  if(!tStart) return;
+  const t=e.changedTouches[0], dx=t.clientX-tStart.x, dy=t.clientY-tStart.y;
+  touchUsed=true; setTimeout(()=>{touchUsed=false;},450);
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ dx<0? go(1) : go(-1); }
+  else if(Math.abs(dx)<14 && Math.abs(dy)<14){ flip(); }
+  tStart=null;
+},{passive:true});
+cardEl.addEventListener("click",()=>{ if(!touchUsed) flip(); });
+// keyboard
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"||e.key===" "){ e.preventDefault(); flip(); }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); go(1); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); go(-1); }
+  else if(e.key==="ArrowDown"){ e.preventDefault(); flip(); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); flip(); }
+});
+window.addEventListener("resize",()=>render());
+build(); render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
