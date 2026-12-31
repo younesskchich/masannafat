@@ -3,85 +3,203 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f6f7f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>المصنفات</title>
 <style>
 :root{
-  --ink:#17201b; --grey:#555b57; --line:#e6e8e6;
-  --sh-a:#1b6a45; --sh-b:#eff5f2;
-  --hn-a:#a9700a; --hn-b:#f9f5ee;
-  --jm-a:#1d4e79; --jm-b:#f2f6fa;
-  --tk-a:#7a2a2a; --tk-b:#f9efef;
-  --accent:var(--sh-a); --tint:var(--sh-b);
+  --ink:#15201a; --grey:#4e5751; --muted:#7c857f; --bg:#f6f7f6; --line:rgba(16,26,20,.10);
+  --sh-a:#1b6a45; --sh-b:#edf4f0;
+  --hn-a:#a9700a; --hn-b:#f8f4ec;
+  --jm-a:#1d4e79; --jm-b:#eef3f9;
+  --tk-a:#7a2a2a; --tk-b:#f8eeee;
+  --accent:#1b6a45; --tint:#edf4f0; --soft:rgba(27,106,69,.38);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{
   font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Al Bayan","Traditional Arabic","Segoe UI",Tahoma,sans-serif;
-  color:var(--ink);background:#fbfbfa;
+  color:var(--ink);background:var(--bg);
   display:flex;flex-direction:column;
-  height:100dvh;height:100vh;overflow:hidden;
-  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  height:100vh;height:100dvh;overflow:hidden;
+  padding-top:env(safe-area-inset-top);
+  padding-right:env(safe-area-inset-right);
+  padding-left:env(safe-area-inset-left);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
 }
-/* tabs */
-#tabs{display:flex;gap:6px;padding:12px 14px 10px;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;justify-content:center}
+/* ---------- method bar ---------- */
+#tabs{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:12px 12px 8px;overflow-x:auto;scrollbar-width:none;
+  justify-content:center;
+}
 #tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:0 0 auto;border:1.5px solid transparent;background:transparent;
-  font-family:inherit;font-size:.95rem;line-height:1;padding:10px 13px;border-radius:999px;
-  color:#7c8480;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s;
+  flex:0 0 auto;font-family:inherit;font-size:.86rem;font-weight:600;line-height:1;
+  padding:10px 12px;border-radius:12px;cursor:pointer;white-space:nowrap;
+  background:var(--tb);border:1.5px solid var(--tc);color:var(--tc);
+  box-shadow:0 1px 2px rgba(16,26,20,.05);
+  transition:background .18s ease,color .18s ease,box-shadow .2s ease,transform .12s ease;
 }
+.tab[data-m="all"]{--tc:#3b4a42;--tb:#eef1ef}
 .tab[data-m="sh"]{--tc:var(--sh-a);--tb:var(--sh-b)}
 .tab[data-m="hn"]{--tc:var(--hn-a);--tb:var(--hn-b)}
 .tab[data-m="jm"]{--tc:var(--jm-a);--tb:var(--jm-b)}
 .tab[data-m="tk"]{--tc:var(--tk-a);--tb:var(--tk-b)}
-.tab[data-m="all"]{--tc:#3c4a43;--tb:#f0f2f0}
-.tab.on{background:var(--tb);color:var(--tc);border-color:var(--tc)}
-.tab:active{transform:scale(.97)}
-/* card */
-#stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 16px 4px;perspective:1800px}
-#card{position:relative;width:100%;max-width:660px;height:100%;max-height:560px;transform-style:preserve-3d;
-  transition:transform .5s cubic-bezier(.2,.75,.2,1);cursor:pointer;touch-action:pan-y}
+.tab.on{
+  background:var(--tc);color:#fff;
+  box-shadow:0 8px 16px -10px var(--tc),0 2px 4px -1px rgba(16,26,20,.18);
+}
+.tab:active{transform:translateY(1px) scale(.99)}
+/* ---------- card ---------- */
+#stage{
+  flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
+  padding:2px 14px 0;
+}
+#deck{
+  position:relative;width:100%;max-width:680px;height:100%;max-height:620px;
+  margin:auto;perspective:2000px;
+}
+#deck.slide{animation:rise .3s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{
+  from{opacity:0;transform:translateY(10px) scale(.986)}
+  to{opacity:1;transform:none}
+}
+#card{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform .58s cubic-bezier(.22,.78,.24,1);
+  cursor:pointer;touch-action:pan-y;will-change:transform;
+}
 #card.flipped{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.face{
+  position:absolute;inset:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:30px 24px;border-radius:24px;background:var(--tint);border:2px solid var(--accent);
-  box-shadow:0 10px 30px -18px rgba(23,32,27,.45);overflow:hidden}
-.face.back{transform:rotateY(180deg)}
-#fTitle{font-weight:700;line-height:1.38;color:var(--ink);overflow-wrap:break-word}
-#bAuthor{color:var(--grey);line-height:1.4;overflow-wrap:break-word}
-#bYear{color:var(--accent);font-weight:700;margin-top:14px;letter-spacing:.5px}
-/* bar */
-#bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 22px 18px}
-#count{color:var(--grey);font-size:1.02rem;font-variant-numeric:tabular-nums}
-#shuffle{font-family:inherit;font-size:.98rem;padding:11px 22px;border-radius:999px;cursor:pointer;
-  background:#fff;border:1.5px solid var(--accent);color:var(--accent);transition:background .18s,transform .1s}
-#shuffle:active{transform:scale(.97);background:var(--tint)}
+  padding:40px 26px 34px;border-radius:26px;
+  background:linear-gradient(180deg,#fff 42%,var(--tint) 100%);
+  border:1.5px solid var(--soft);
+  box-shadow:
+    0 1px 1px rgba(16,26,20,.05),
+    0 3px 8px -4px rgba(16,26,20,.12),
+    0 22px 46px -24px rgba(16,26,20,.46);
+}
+.face.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(180deg,#fff 0%,var(--tint) 100%);
+}
+#fTitle{
+  font-weight:700;line-height:1.42;color:var(--ink);
+  max-width:100%;overflow-wrap:break-word;
+}
+#bAuthor{
+  color:var(--grey);line-height:1.5;max-width:100%;overflow-wrap:break-word;
+}
+#bDiv{
+  width:54px;height:2px;border-radius:2px;background:var(--soft);
+  margin:20px 0 18px;flex:0 0 auto;
+}
+#bYear{
+  color:var(--accent);font-weight:700;letter-spacing:.02em;
+  padding:9px 20px;border-radius:999px;
+  background:#fff;border:1.5px solid var(--accent);
+  box-shadow:0 2px 6px -4px var(--accent);
+  flex:0 0 auto;
+}
+/* ---------- controls ---------- */
+#dock{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:9px;
+  padding:8px 14px calc(12px + env(safe-area-inset-bottom));
+}
+#count{
+  color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums;
+  letter-spacing:.08em;
+}
+#controls{width:100%;max-width:680px;display:flex;align-items:center;gap:10px}
+.nav{
+  flex:1 1 0;min-width:0;height:58px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-family:inherit;font-size:1.02rem;font-weight:700;
+  border-radius:18px;cursor:pointer;
+  color:#fff;background:var(--accent);border:1.5px solid var(--accent);
+  box-shadow:0 8px 18px -12px var(--accent),0 2px 4px -2px rgba(16,26,20,.18);
+  transition:background .16s ease,transform .1s ease,box-shadow .16s ease,filter .16s ease;
+}
+.nav svg{width:19px;height:19px;flex:0 0 auto;opacity:.95}
+.nav:active{transform:translateY(1px) scale(.99);filter:brightness(.92);box-shadow:0 3px 8px -6px var(--accent)}
+#shuffle{
+  flex:0 0 auto;height:58px;padding:0 18px;
+  font-family:inherit;font-size:.94rem;font-weight:600;
+  border-radius:18px;cursor:pointer;
+  color:var(--grey);background:#fff;border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(16,26,20,.05);
+  transition:background .16s ease,transform .1s ease;
+}
+#shuffle:active{transform:translateY(1px) scale(.99);background:#f0f3f1}
+@media (hover:hover){
+  .face{transition:box-shadow .25s ease}
+  #card:hover .face{box-shadow:0 1px 1px rgba(16,26,20,.04),0 3px 8px -4px rgba(16,26,20,.12),0 22px 44px -24px rgba(16,26,20,.46)}
+  .tab:not(.on):hover{background:#fff}
+  .nav:hover{filter:brightness(1.06)}
+  #shuffle:hover{background:#f0f3f1}
+}
+@media (min-width:560px){
+  #tabs{gap:8px;padding:16px 18px 10px}
+  .tab{font-size:.96rem;padding:12px 17px;border-radius:13px}
+}
 @media (min-width:820px){
-  .tab{font-size:1rem;padding:11px 18px}
-  #bar{padding:10px 34px 22px}
+  #deck{max-height:560px}
+  .tab{font-size:1rem;padding:12px 20px}
+  #controls{justify-content:center}
+  .nav{flex:0 1 230px}
+  #shuffle{padding:0 24px}
+  #dock{padding-bottom:22px}
+}
+.tab:focus-visible,.nav:focus-visible,#shuffle:focus-visible,#card:focus-visible{
+  outline:2.5px solid var(--accent);outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+  #card{transition:transform .18s ease}
+  #deck.slide{animation:none}
+  .tab,.nav,#shuffle{transition:none}
 }
 </style>
 </head>
 <body>
 <nav id="tabs" role="tablist" aria-label="الطرق">
-  <button class="tab on" data-m="all" role="tab">الكل</button>
-  <button class="tab" data-m="sh" role="tab">الشافعية</button>
-  <button class="tab" data-m="hn" role="tab">الحنفية</button>
-  <button class="tab" data-m="jm" role="tab">الجامعة</button>
-  <button class="tab" data-m="tk" role="tab">التخريج</button>
+  <button class="tab on" data-m="all" role="tab" aria-selected="true">الكل</button>
+  <button class="tab" data-m="sh" role="tab" aria-selected="false">الشافعية</button>
+  <button class="tab" data-m="hn" role="tab" aria-selected="false">الحنفية</button>
+  <button class="tab" data-m="jm" role="tab" aria-selected="false">الجامعة</button>
+  <button class="tab" data-m="tk" role="tab" aria-selected="false">التخريج</button>
 </nav>
 <main id="stage">
-  <div id="card" aria-live="polite">
-    <div class="face front"><div id="fTitle"></div></div>
-    <div class="face back"><div id="bAuthor"></div><div id="bYear"></div></div>
+  <div id="deck">
+    <div id="card" role="button" tabindex="0" aria-label="اقلب البطاقة" aria-live="polite">
+      <div class="face front"><div id="fTitle"></div></div>
+      <div class="face back">
+        <div id="bAuthor"></div>
+        <div id="bDiv"></div>
+        <div id="bYear"></div>
+      </div>
+    </div>
   </div>
 </main>
-<div id="bar">
+<div id="dock">
   <span id="count" dir="ltr">1 / 44</span>
-  <button id="shuffle">خلط</button>
+  <div id="controls">
+    <button id="prev" class="nav" type="button" aria-label="السابق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      <span>السابق</span>
+    </button>
+    <button id="shuffle" type="button">خلط</button>
+    <button id="next" class="nav" type="button" aria-label="التالي">
+      <span>التالي</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+  </div>
 </div>
 <script>
 const BOOKS = [
@@ -131,13 +249,15 @@ const BOOKS = [
  {m:"tk", t:"القواعد والفوائد الأصولية", a:"لأبي الحسن بن اللحام الدمشقي الحنبلي", y:"803"}
 ];
 const COLORS = {
-  sh:["#1b6a45","#eff5f2"], hn:["#a9700a","#f9f5ee"],
-  jm:["#1d4e79","#f2f6fa"], tk:["#7a2a2a","#f9efef"]
+  sh:["#1b6a45","#edf4f0"], hn:["#a9700a","#f8f4ec"],
+  jm:["#1d4e79","#eef3f9"], tk:["#7a2a2a","#f8eeee"]
 };
-const cardEl=document.getElementById("card"), fTitle=document.getElementById("fTitle"),
+const cardEl=document.getElementById("card"), deckEl=document.getElementById("deck"),
+      fTitle=document.getElementById("fTitle"),
       bAuthor=document.getElementById("bAuthor"), bYear=document.getElementById("bYear"),
       countEl=document.getElementById("count"), tabs=[...document.querySelectorAll(".tab")],
-      shuffleBtn=document.getElementById("shuffle");
+      shuffleBtn=document.getElementById("shuffle"),
+      prevBtn=document.getElementById("prev"), nextBtn=document.getElementById("next");
 let filter="all", order=[], pos=0, flipped=false;
 
 function build(){
@@ -148,28 +268,30 @@ function fit(el,base,min,maxH){
   let s=Math.round(base);
   el.style.fontSize=s+"px";
   let guard=0;
-  while(guard++<140 && el.getBoundingClientRect().height>maxH && s>min){
+  while(guard++<180 && el.getBoundingClientRect().height>maxH && s>min){
     s-=1; el.style.fontSize=s+"px";
   }
 }
 function render(){
   const b=BOOKS[order[pos]];
   const c=COLORS[b.m];
-  cardEl.style.setProperty("--accent",c[0]);
-  cardEl.style.setProperty("--tint",c[1]);
+  const root=document.documentElement.style;
+  root.setProperty("--accent",c[0]);
+  root.setProperty("--tint",c[1]);
+  root.setProperty("--soft",c[0]+"61");
   fTitle.textContent=b.t;
   bAuthor.textContent=b.a;
   bYear.textContent="("+b.y+"\u0647\u0640)";
   countEl.textContent=(pos+1)+" / "+order.length;
   const cw=cardEl.clientWidth||window.innerWidth-32;
   const ch=cardEl.clientHeight||window.innerHeight*0.55;
-  const boxW=cw-56, boxH=ch-64;
+  const boxW=cw-58, boxH=ch-88;
   if(boxW>40 && boxH>40){
-    const tBase=Math.min(58, Math.max(26, Math.min(boxH*0.30, boxW*0.19)));
+    const tBase=Math.min(58, Math.max(26, Math.min(boxH*0.30, boxW*0.185)));
     fit(fTitle, tBase, 15, boxH);
-    const aBase=Math.min(40, Math.max(21, Math.min(boxH*0.13, boxW*0.105)));
-    fit(bAuthor, aBase, 14, boxH*0.58);
-    bYear.style.fontSize=Math.round(Math.min(46, Math.max(23, Math.min(boxH*0.115, boxW*0.115))))+"px";
+    const aBase=Math.min(40, Math.max(21, Math.min(boxH*0.125, boxW*0.10)));
+    fit(bAuthor, aBase, 14, boxH*0.56);
+    bYear.style.fontSize=Math.round(Math.min(44, Math.max(22, Math.min(boxH*0.105, boxW*0.105))))+"px";
   }
 }
 function setFlip(v){
@@ -177,23 +299,35 @@ function setFlip(v){
   cardEl.classList.toggle("flipped",flipped);
   cardEl.setAttribute("aria-label", flipped? "الظهر" : "الوجه");
 }
+function bump(){
+  deckEl.classList.remove("slide");
+  void deckEl.offsetWidth;
+  deckEl.classList.add("slide");
+}
 function go(d){
   if(!order.length) return;
   pos=(pos+d+order.length)%order.length;
   setFlip(false);
   render();
+  bump();
 }
 function flip(){ setFlip(!flipped); }
 function pick(m){
   filter=m;
-  tabs.forEach(t=>t.classList.toggle("on", t.dataset.m===m));
-  build(); setFlip(false); render();
+  tabs.forEach(t=>{
+    const on = t.dataset.m===m;
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on? "true":"false");
+  });
+  build(); setFlip(false); render(); bump();
 }
 tabs.forEach(t=>t.addEventListener("click",()=>pick(t.dataset.m)));
 shuffleBtn.addEventListener("click",()=>{
   for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  pos=0; setFlip(false); render();
+  pos=0; setFlip(false); render(); bump();
 });
+prevBtn.addEventListener("click",()=>go(-1));
+nextBtn.addEventListener("click",()=>go(1));
 // tap / click
 let tStart=null, touchUsed=false;
 cardEl.addEventListener("touchstart",e=>{
@@ -210,7 +344,10 @@ cardEl.addEventListener("touchend",e=>{
 cardEl.addEventListener("click",()=>{ if(!touchUsed) flip(); });
 // keyboard
 document.addEventListener("keydown",e=>{
-  if(e.code==="Space"||e.key===" "){ e.preventDefault(); flip(); }
+  const t=e.target;
+  const onBtn = t && t.closest && t.closest("button");
+  if(e.key==="Enter" && t===cardEl){ e.preventDefault(); flip(); return; }
+  if(e.code==="Space"||e.key===" "){ if(onBtn) return; e.preventDefault(); flip(); }
   else if(e.key==="ArrowLeft"){ e.preventDefault(); go(1); }
   else if(e.key==="ArrowRight"){ e.preventDefault(); go(-1); }
   else if(e.key==="ArrowDown"){ e.preventDefault(); flip(); }
