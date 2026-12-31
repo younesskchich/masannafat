@@ -1,4 +1,4 @@
-const C="masannafat-v1";
+const C="masannafat-v2";
 const ASSETS=["./","./index.html"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
@@ -10,7 +10,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request;
   if(r.method!=="GET" || new URL(r.url).origin!==location.origin) return;
   e.respondWith(
-    fetch(r).then(res=>{
+    fetch(r, r.mode==="navigate" ? {cache:"no-store"} : {}).then(res=>{
       const cp=res.clone();
       caches.open(C).then(c=>c.put(r,cp)).catch(()=>{});
       return res;
