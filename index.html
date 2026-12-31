@@ -70,9 +70,11 @@ body{
 #card{
   position:relative;width:100%;height:100%;
   transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
-  transition:transform .58s cubic-bezier(.22,.78,.24,1);
+  transition:transform .30s cubic-bezier(.3,.9,.3,1);
   cursor:pointer;touch-action:pan-y;will-change:transform;
 }
+#card.instant{transition:none!important}
+
 #card.flipped{transform:rotateY(180deg)}
 .face{
   position:absolute;inset:0;
@@ -307,10 +309,11 @@ function bump(){
 function go(d){
   if(!order.length) return;
   pos=(pos+d+order.length)%order.length;
-  setFlip(false);
+  cardEl.classList.add("instant"); setFlip(false); void cardEl.offsetWidth; cardEl.classList.remove("instant");
   render();
   bump();
 }
+function activateCard(){ if(flipped) go(1); else flip(); }
 function flip(){ setFlip(!flipped); }
 function pick(m){
   filter=m;
@@ -338,15 +341,15 @@ cardEl.addEventListener("touchend",e=>{
   const t=e.changedTouches[0], dx=t.clientX-tStart.x, dy=t.clientY-tStart.y;
   touchUsed=true; setTimeout(()=>{touchUsed=false;},450);
   if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ dx<0? go(1) : go(-1); }
-  else if(Math.abs(dx)<14 && Math.abs(dy)<14){ flip(); }
+  else if(Math.abs(dx)<14 && Math.abs(dy)<14){ activateCard(); }
   tStart=null;
 },{passive:true});
-cardEl.addEventListener("click",()=>{ if(!touchUsed) flip(); });
+cardEl.addEventListener("click",()=>{ if(!touchUsed) activateCard(); });
 // keyboard
 document.addEventListener("keydown",e=>{
   const t=e.target;
   const onBtn = t && t.closest && t.closest("button");
-  if(e.key==="Enter" && t===cardEl){ e.preventDefault(); flip(); return; }
+  if(e.key==="Enter" && t===cardEl){ e.preventDefault(); activateCard(); return; }
   if(e.code==="Space"||e.key===" "){ if(onBtn) return; e.preventDefault(); flip(); }
   else if(e.key==="ArrowLeft"){ e.preventDefault(); go(1); }
   else if(e.key==="ArrowRight"){ e.preventDefault(); go(-1); }
